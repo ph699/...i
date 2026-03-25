@@ -1,0 +1,93 @@
+-- CARREGA SUA UI
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/ph699/NexusUI/main/source.lua"))()
+
+local lp = game:GetService("Players").LocalPlayer
+local rs = game:GetService("RunService")
+
+-- CRIA JANELA
+local Window = UI:CreateWindow("Meu Hub")
+
+-- CRIA ABA
+local Main = Window:CreateTab("Main")
+
+-- ================= SISTEMA =================
+
+local invis = false
+
+local function ativarInvis()
+    local char = lp.Character
+    if char then
+        local savedpos = char.HumanoidRootPart.CFrame
+        task.wait()
+        char:MoveTo(Vector3.new(-25.95, 84, 3537.55))
+        task.wait(.15)
+
+        local Seat = Instance.new('Seat', workspace)
+        Seat.Anchored = false
+        Seat.CanCollide = false
+        Seat.Name = 'invischair'
+        Seat.Transparency = 1
+        Seat.Position = Vector3.new(-25.95, 84, 3537.55)
+
+        local Weld = Instance.new("Weld", Seat)
+        Weld.Part0 = Seat
+        Weld.Part1 = char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+
+        task.wait()
+        Seat.CFrame = savedpos
+
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") or part:IsA("Decal") then
+                part.Transparency = 0.5
+            end
+        end
+    end
+end
+
+local function desativarInvis()
+    local invisChair = workspace:FindFirstChild('invischair')
+    if invisChair then
+        invisChair:Destroy()
+    end
+
+    local char = lp.Character
+    if char then
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") or part:IsA("Decal") then
+                part.Transparency = 0
+            end
+        end
+    end
+end
+
+-- ================= BOTÕES =================
+
+Main:CreateToggle("Invisibilidade", function(state)
+    invis = state
+
+    if state then
+        ativarInvis()
+    else
+        desativarInvis()
+    end
+end)
+
+Main:CreateButton("Kick (teste)", function()
+    lp:Kick("Teste")
+end)
+
+Main:CreateButton("Freeze", function()
+    local h = lp.Character and lp.Character:FindFirstChild("Humanoid")
+    if h then
+        h.WalkSpeed = 0
+        h.JumpPower = 0
+    end
+end)
+
+Main:CreateButton("Unfreeze", function()
+    local h = lp.Character and lp.Character:FindFirstChild("Humanoid")
+    if h then
+        h.WalkSpeed = 16
+        h.JumpPower = 50
+    end
+end)
